@@ -4,7 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roadside Story">
 <meta name="theme-color" content="#bfe3d8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Roadside Story 웹 시험판</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
@@ -51,6 +56,13 @@ body {
   padding: 16px 18px; width: 100%; max-width: 430px; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 10px; margin: auto;
 }
+.say, .act { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* 가로로 든 휴대폰은 화면이 낮다. 한 줄로 쌓으면 [게임 시작] 아래의 안내가 화면 밖으로 밀려서, 설명과 시작을 옆으로 나란히 놓는다. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .card { flex-direction: row; align-items: center; gap: 18px; max-width: 800px; padding: 12px 16px; }
+  .say { flex: 1.25 1 0; gap: 6px; }
+  .act { flex: 1 1 0; }
+}
 h1 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.1; margin: 0; }
 .sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .what { margin: 0; font-size: 0.95rem; }
@@ -81,6 +93,19 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
 @media (orientation: portrait) and (max-width: 720px) {
   body.running #rotate:not(.off) { display: flex; }
 }
+/* 전체 화면: 시작할 때 고르는 칸과, 게임 중에 전체 화면이 풀렸을 때 다시 들어가는 작은 단추(오른쪽 아래 구석) */
+#fsrow { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; cursor: pointer; }
+#fsrow input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+#tip { margin: 0; font-size: 0.88rem; border-top: 2px dashed var(--muted); padding-top: 8px; }
+#fs {
+  position: absolute; right: 6px; bottom: 6px; z-index: 1;
+  width: 38px; height: 38px; padding: 0; display: none; align-items: center; justify-content: center;
+  background: var(--shade); color: var(--shade-ink); opacity: 0.72;
+  border: 2px solid var(--shade-ink); border-radius: 6px; cursor: pointer;
+}
+#fs svg { width: 20px; height: 20px; display: block; }
+#fs:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; }
+body.running.can-fs #fs { display: flex; }
 </style>
 
 <div id="stage">
@@ -88,8 +113,9 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
 
   <div id="intro">
     <div class="card">
+     <div class="say">
       <h1>Roadside Story</h1>
-      <p class="sub">웹 시험판 · 버전 0.7.2</p>
+      <p class="sub">웹 시험판 · 버전 0.8.1</p>
       <p class="what">작은 길가 매점을 사람들이 일부러 찾아오는 휴게소로 키우는 경영 게임입니다. 아직 만드는 중인 시험판입니다.</p>
       <ul>
         <li>휴대폰은 <strong>가로로 돌려서</strong> 하세요.</li>
@@ -97,12 +123,21 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
         <li>진행은 이 기기의 브라우저에만 저장됩니다.</li>
         <li>시작하면 <strong>소리가 납니다</strong>(아이패드·아이폰은 무음 모드에서도). 음량은 게임 안 설정에서 줄일 수 있습니다.</li>
       </ul>
+     </div>
+     <div class="act">
+      <label id="fsrow" hidden><input id="fson" type="checkbox"> 주소창 없이 전체 화면으로 하기</label>
       <button id="go" type="button">게임 시작 (약 22MB 내려받기)</button>
       <div id="bar" hidden><div id="fill"></div></div>
       <p id="status" role="status"></p>
       <pre id="err" hidden></pre>
+      <p id="tip" hidden>아이폰에서 <strong>주소창 없이</strong> 하려면: 사파리의 <strong>공유 단추</strong>(네모에 위쪽 화살표)를 눌러 <strong>[홈 화면에 추가]</strong>를 고르고, 홈 화면에 생긴 아이콘으로 여세요. 그렇게 열면 저장은 사파리에서 하던 것과 따로 쌓입니다.</p>
+     </div>
     </div>
   </div>
+
+  <button id="fs" type="button" aria-label="전체 화면으로 보기" title="전체 화면으로 보기">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg>
+  </button>
 
   <div id="rotate">
     <b>휴대폰을 가로로 돌려 주세요</b>
@@ -114,9 +149,9 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
 <script src="godot.js"></script>
 <script>
 (function () {
-  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8171720,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8189368,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   // 큰 파일 두 개는 압축한 뒤 글자(base64)로 바꿔 올린다. 엔진이 원래 이름으로 찾으면 되돌려서 건넨다.
-  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":9355616}};
+  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":9370488}};
 
   var canvas = document.getElementById('canvas');
   var stage = document.getElementById('stage');
@@ -307,8 +342,71 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   window.addEventListener('pageshow', wake);
 
+  // ── 전체 화면 ─────────────────────────────────────────
+  // 브라우저로 열면 주소창이 화면을 차지한다("주소창 없이 깔끔하게 할 수 없느냐"는 소감). 길은 두 가지다.
+  //  1) 브라우저가 전체 화면을 지원하면(안드로이드 크롬·아이패드·PC) [게임 시작]을 누르는 순간 전체 화면으로 바꾼다. 손가락 입력 안에서만 된다.
+  //     게임 중에 전체 화면이 풀리면(뒤로 가기 등) 오른쪽 아래의 작은 단추로 다시 들어간다. 전체 화면인 동안에는 단추가 없다.
+  //  2) 아이폰의 사파리는 페이지를 전체 화면으로 바꿔 주지 않는다. "홈 화면에 추가"로 만든 아이콘으로 열어야 주소창이 없다. 그 방법을 카드에 적어 준다.
+  //     (다른 페이지 안에 끼워져 열렸을 때는 적지 않는다. 거기서는 홈 화면에 추가해도 이 게임이 바로 열리지 않는다.)
+  var rootEl = document.documentElement;
+  var fsRow = document.getElementById('fsrow');
+  var fsOn = document.getElementById('fson');
+  var fsBtn = document.getElementById('fs');
+  function fsNow() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsCan() {
+    if (!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen)) return false;
+    return document.fullscreenEnabled === true || document.webkitFullscreenEnabled === true;
+  }
+  // 홈 화면의 아이콘으로 열었는가(이미 주소창이 없다)
+  function asApp() {
+    try {
+      if (navigator.standalone === true) return true;
+      return !!window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches);
+    } catch (e) { return false; }
+  }
+  function coarse() {
+    try { return !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; }
+  }
+  function topLevel() {
+    try { return window.top === window.self; } catch (e) { return false; }
+  }
+  function landscape() {
+    // 전체 화면 안에서만 듣는다(안드로이드). 안 되는 기기에서는 "가로로 돌려 주세요" 안내가 그대로 맡는다.
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var p = screen.orientation.lock('landscape');
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function enterFs() {
+    if (!fsCan() || fsNow()) return;
+    try {
+      var p = rootEl.requestFullscreen ? rootEl.requestFullscreen({ navigationUI: 'hide' }) : rootEl.webkitRequestFullscreen();
+      if (p && p.then) p.then(landscape, function () {});
+    } catch (e) {}
+  }
+  function fsSync() {
+    // 다시 들어가는 단추는 전체 화면이 될 수 있는데 지금은 아닐 때만 보인다
+    document.body.classList.toggle('can-fs', fsCan() && !fsNow() && !asApp());
+    fit();
+    setTimeout(fit, 250);
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) { document.addEventListener(t, fsSync); });
+  fsBtn.addEventListener('click', function () { enterFs(); canvas.focus(); });
+  if (!asApp()) {
+    if (fsCan()) {
+      fsRow.hidden = false;
+      fsOn.checked = coarse();   // 휴대폰·태블릿은 켜 둔다. PC는 창으로 하는 사람이 많아 꺼 둔다.
+    } else if (appleTouch() && topLevel()) {
+      document.getElementById('tip').hidden = false;
+    }
+  }
+
   function start() {
     go.disabled = true;
+    if (!fsRow.hidden && fsOn.checked) enterFs();
+    fsRow.hidden = true;
     prepareAudio();
     bar.hidden = false;
     statusEl.textContent = '내려받는 중 0%';
@@ -329,7 +427,7 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
       running = true;
       intro.hidden = true;
       document.body.classList.add('running');
-      fit();
+      fsSync();
       canvas.focus();
     }, function (e) { fail('게임을 시작하지 못했습니다.', e); });
   }
