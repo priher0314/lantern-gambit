@@ -25,6 +25,7 @@
   --go-ink: #2a2008;
   --bad: #a8392a;
   --shade: rgba(28, 38, 34, 0.9);
+  --shade-solid: #1c2622;
   --shade-ink: #ffffff;
   --display: "Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
@@ -83,16 +84,28 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
   color: var(--bad); border-top: 2px solid var(--bad); padding-top: 8px;
   max-height: 9em; overflow: auto; -webkit-user-select: text; user-select: text;
 }
+/* 세로로 들었을 때의 안내. 게임 자리(#stage)가 아니라 화면 전체를 덮고(시계가 나오는 띠까지), 뒤가 비치지 않는다.
+   전에는 반투명이라 뒤의 게임이 흐릿하게 비쳤다. 게임 화면이 화면보다 작게 남았을 때 그 부분만 뿌옇게 보였다(0.9.1). */
 #rotate {
-  position: absolute; inset: 0; z-index: 3; background: var(--shade); color: var(--shade-ink);
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; background: var(--shade-solid); color: var(--shade-ink);
   display: none; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px; padding: 24px; text-align: center; box-sizing: border-box;
+  gap: 14px; text-align: center; box-sizing: border-box;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
 }
 #rotate b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
 #rotate p { margin: 0; max-width: 20em; }
 @media (orientation: portrait) and (max-width: 720px) {
-  body.running #rotate:not(.off) { display: flex; }
+  body.running:not(.stay) #rotate { display: flex; }
+  /* 안내가 떠 있는 동안에는 바탕도 같은 색으로: 안내가 닿지 못한 곳이 있어도 옅은 띠가 남지 않는다 */
+  body.running:not(.stay) { background: var(--shade-solid); }
 }
+/* 시계·배터리가 나오는 띠(세로로 든 아이폰, 아이패드의 홈 화면 앱). 그 글자는 흰색이라 옅은 바탕 위에서는 띠가 뿌옇게만 보인다.
+   게임이 켜진 뒤에는 어둡게 칠한다. 가로로 든 아이폰과 보통 브라우저에는 이 자리가 없다(높이 0). */
+#notch {
+  position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); z-index: 1;
+  background: var(--shade-solid); display: none; pointer-events: none;
+}
+body.running #notch { display: block; }
 /* 전체 화면: 시작할 때 고르는 칸과, 게임 중에 전체 화면이 풀렸을 때 다시 들어가는 작은 단추(오른쪽 아래 구석) */
 #fsrow { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; cursor: pointer; }
 #fsrow input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
@@ -108,6 +121,7 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
 body.running.can-fs #fs { display: flex; }
 </style>
 
+<div id="notch"></div>
 <div id="stage">
   <canvas id="canvas" tabindex="0" hidden>이 브라우저는 게임 화면을 그리지 못합니다.</canvas>
 
@@ -115,7 +129,7 @@ body.running.can-fs #fs { display: flex; }
     <div class="card">
      <div class="say">
       <h1>Roadside Story</h1>
-      <p class="sub">웹 시험판 · 버전 0.8.1</p>
+      <p class="sub">웹 시험판 · 버전 0.9.1</p>
       <p class="what">작은 길가 매점을 사람들이 일부러 찾아오는 휴게소로 키우는 경영 게임입니다. 아직 만드는 중인 시험판입니다.</p>
       <ul>
         <li>휴대폰은 <strong>가로로 돌려서</strong> 하세요.</li>
@@ -149,9 +163,9 @@ body.running.can-fs #fs { display: flex; }
 <script src="godot.js"></script>
 <script>
 (function () {
-  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8189368,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8254376,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   // 큰 파일 두 개는 압축한 뒤 글자(base64)로 바꿔 올린다. 엔진이 원래 이름으로 찾으면 되돌려서 건넨다.
-  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":9370488}};
+  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":9442388}};
 
   var canvas = document.getElementById('canvas');
   var stage = document.getElementById('stage');
@@ -176,9 +190,24 @@ body.running.can-fs #fs { display: flex; }
     canvas.style.width = (w / dpr) + 'px';
     canvas.style.height = (h / dpr) + 'px';
   }
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', function () { setTimeout(fit, 250); });
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  // 화면을 돌린 직후에는 브라우저가 알려 주는 크기가 틀릴 때가 있다. 아이폰의 홈 화면 앱이 그렇다: 돌리는 도중의 값(정사각형)이나
+  // 돌리기 전의 값을 주고, 맞는 값이 되었을 때는 따로 알려 주지 않는다(WebKit 170595. 0.5~0.7초쯤 걸린다고들 한다).
+  // 한 번 재고 끝냈더니 가로 → 세로로 돌리면 게임 화면이 위쪽 정사각형에 멈춰 있었다("윗부분이 뿌옇게 보인다"는 소감).
+  // 그래서 크기가 바뀔 만한 일이 있으면 2초 동안 여러 번 다시 재고, 게임 자리의 크기가 실제로 바뀔 때도 재고, 그 뒤로도 1초에 한 번은 어긋났는지 본다.
+  // fit()은 달라진 것이 없으면 아무것도 바꾸지 않으니 자주 불러도 된다.
+  var refits = [];
+  function refit() {
+    fit();
+    refits.forEach(clearTimeout);
+    refits = [60, 250, 500, 800, 1200, 2000].map(function (ms) { return setTimeout(fit, ms); });
+    // 돌린 뒤 페이지가 조금 밀려 올라가 있는 기기가 있다. 제자리로 돌려 놓는다(밀리지 않았으면 아무 일도 없다).
+    refits.push(setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) {} fit(); }, 350));
+  }
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', refit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
+  if (window.ResizeObserver) { try { new ResizeObserver(function () { fit(); }).observe(stage); } catch (e) {} }
+  setInterval(fit, 1000);
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   function fail(title, detail) {
@@ -389,8 +418,7 @@ body.running.can-fs #fs { display: flex; }
   function fsSync() {
     // 다시 들어가는 단추는 전체 화면이 될 수 있는데 지금은 아닐 때만 보인다
     document.body.classList.toggle('can-fs', fsCan() && !fsNow() && !asApp());
-    fit();
-    setTimeout(fit, 250);
+    refit();
   }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) { document.addEventListener(t, fsSync); });
   fsBtn.addEventListener('click', function () { enterFs(); canvas.focus(); });
@@ -433,8 +461,9 @@ body.running.can-fs #fs { display: flex; }
   }
   go.addEventListener('click', start);
   document.getElementById('stay').addEventListener('click', function () {
-    document.getElementById('rotate').classList.add('off');
-    fit();
+    document.body.classList.add('stay');
+    refit();
+    canvas.focus();
   });
 }());
 </script>
