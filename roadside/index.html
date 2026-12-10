@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Roadside Story 웹 시험판</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 /* 한 화면짜리 앱: 게임 화면이 전체를 채우고, 시작 전에는 가운데 안내 카드 하나만 보인다. 색은 게임 첫 화면과 맞춘다. */
 :root {
@@ -27,8 +27,8 @@
   --shade: rgba(28, 38, 34, 0.9);
   --shade-solid: #1c2622;
   --shade-ink: #ffffff;
-  --display: "Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-  --body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --display: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 html, body { height: 100%; }
 body {
@@ -64,18 +64,18 @@ body {
   .say { flex: 1.25 1 0; gap: 6px; }
   .act { flex: 1 1 0; }
 }
-h1 { font-family: var(--display); font-weight: 400; font-size: 1.7rem; line-height: 1.1; margin: 0; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1.1; margin: 0; }
 .sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .what { margin: 0; font-size: 0.95rem; }
 ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 2px; font-size: 0.92rem; }
-#go, #stay {
-  font-family: var(--display); font-size: 1.15rem; cursor: pointer;
+#go {
+  font-family: var(--display); font-weight: 700; font-size: 1.15rem; cursor: pointer;
   background: var(--go); color: var(--go-ink);
   border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 var(--ink);
   padding: 9px 16px;
 }
 #go:disabled { opacity: 0.55; cursor: default; }
-#go:focus-visible, #stay:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#go:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #bar { height: 10px; border: 2px solid var(--ink); border-radius: 6px; background: var(--bg); overflow: hidden; }
 #fill { height: 100%; width: 0; background: var(--go); }
 #status { margin: 0; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; font-variant-numeric: tabular-nums; }
@@ -92,12 +92,14 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
   gap: 14px; text-align: center; box-sizing: border-box;
   padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
 }
-#rotate b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+#rotate b { font-family: var(--display); font-weight: 700; font-size: 1.5rem; }
 #rotate p { margin: 0; max-width: 20em; }
+/* 휴대폰은 가로로만 한다(0.10.1). 전에는 [세로로 그냥 하기]가 있었지만 세로에서는 글자가 너무 작아 할 만하지 않았다.
+   태블릿(폭 720px 넘음)은 세로로도 된다. */
 @media (orientation: portrait) and (max-width: 720px) {
-  body.running:not(.stay) #rotate { display: flex; }
+  body.running #rotate { display: flex; }
   /* 안내가 떠 있는 동안에는 바탕도 같은 색으로: 안내가 닿지 못한 곳이 있어도 옅은 띠가 남지 않는다 */
-  body.running:not(.stay) { background: var(--shade-solid); }
+  body.running { background: var(--shade-solid); }
 }
 /* 시계·배터리가 나오는 띠(세로로 든 아이폰, 아이패드의 홈 화면 앱). 그 글자는 흰색이라 옅은 바탕 위에서는 띠가 뿌옇게만 보인다.
    게임이 켜진 뒤에는 어둡게 칠한다. 가로로 든 아이폰과 보통 브라우저에는 이 자리가 없다(높이 0). */
@@ -129,10 +131,10 @@ body.running.can-fs #fs { display: flex; }
     <div class="card">
      <div class="say">
       <h1>Roadside Story</h1>
-      <p class="sub">웹 시험판 · 버전 0.10.0</p>
+      <p class="sub">웹 시험판 · 버전 0.10.1</p>
       <p class="what">작은 길가 매점을 사람들이 일부러 찾아오는 휴게소로 키우는 경영 게임입니다. 아직 만드는 중인 시험판입니다.</p>
       <ul>
-        <li>휴대폰은 <strong>가로로 돌려서</strong> 하세요.</li>
+        <li>휴대폰은 <strong>가로 화면</strong>에서만 할 수 있습니다.</li>
         <li>지을 때는 땅을 눌러 자리를 고른 뒤 [여기에 짓기]를 누릅니다. 두 손가락으로 화면 이동과 확대.</li>
         <li>진행은 이 기기의 브라우저에만 저장됩니다.</li>
         <li>시작하면 <strong>소리가 납니다</strong>(아이패드·아이폰은 무음 모드에서도). 음량은 게임 안 설정에서 줄일 수 있습니다.</li>
@@ -140,7 +142,7 @@ body.running.can-fs #fs { display: flex; }
      </div>
      <div class="act">
       <label id="fsrow" hidden><input id="fson" type="checkbox"> 주소창 없이 전체 화면으로 하기</label>
-      <button id="go" type="button">게임 시작 (약 23MB 내려받기)</button>
+      <button id="go" type="button">게임 시작 (약 28MB 내려받기)</button>
       <div id="bar" hidden><div id="fill"></div></div>
       <p id="status" role="status"></p>
       <pre id="err" hidden></pre>
@@ -155,17 +157,17 @@ body.running.can-fs #fs { display: flex; }
 
   <div id="rotate">
     <b>휴대폰을 가로로 돌려 주세요</b>
-    <p>세로 화면에서는 글자가 너무 작아집니다. 화면이 돌아가지 않으면 이 링크를 브라우저에서 열어 보세요.</p>
-    <button id="stay" type="button">세로로 그냥 하기</button>
+    <p>이 게임은 가로 화면에서만 할 수 있습니다.</p>
+    <p>화면이 돌아가지 않으면 휴대폰의 화면 회전 잠금을 풀어 주세요. 카카오톡 같은 앱 안에서 열었다면 인터넷 브라우저로 열어 보세요.</p>
   </div>
 </div>
 
 <script src="godot.js"></script>
 <script>
 (function () {
-  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8336800,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12514036,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   // 큰 파일 두 개는 압축한 뒤 글자(base64)로 바꿔 올린다. 엔진이 원래 이름으로 찾으면 되돌려서 건넨다.
-  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":9532708}};
+  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":15186348}};
 
   var canvas = document.getElementById('canvas');
   var stage = document.getElementById('stage');
@@ -460,10 +462,5 @@ body.running.can-fs #fs { display: flex; }
     }, function (e) { fail('게임을 시작하지 못했습니다.', e); });
   }
   go.addEventListener('click', start);
-  document.getElementById('stay').addEventListener('click', function () {
-    document.body.classList.add('stay');
-    refit();
-    canvas.focus();
-  });
 }());
 </script>
