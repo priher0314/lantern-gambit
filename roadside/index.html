@@ -101,13 +101,17 @@ ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap:
   /* 안내가 떠 있는 동안에는 바탕도 같은 색으로: 안내가 닿지 못한 곳이 있어도 옅은 띠가 남지 않는다 */
   body.running { background: var(--shade-solid); }
 }
-/* 시계·배터리가 나오는 띠(세로로 든 아이폰, 아이패드의 홈 화면 앱). 그 글자는 흰색이라 옅은 바탕 위에서는 띠가 뿌옇게만 보인다.
-   게임이 켜진 뒤에는 어둡게 칠한다. 가로로 든 아이폰과 보통 브라우저에는 이 자리가 없다(높이 0). */
+/* 시계·배터리가 나오는 띠(세로로 든 아이폰, 아이패드의 홈 화면 앱). 홈 화면 앱에서는 그 글자가 흰색이라(black-translucent)
+   옅은 바탕 위에서는 띠가 뿌옇게만 보인다. 그래서 홈 화면 앱에서만, 게임이 켜진 뒤에 어둡게 칠한다(body.as-app).
+   홈 화면 앱이 아닌데 위쪽 안전 영역이 생기는 곳도 있다. 예: Claude 앱의 창은 위쪽에 닫기·공유 단추를 띄우고 그만큼을 알린다(아이폰 가로에서 78).
+   거기를 어둡게 칠했더니 "화면 윗부분이 검은색"이 되었다(0.11.0). 홈 화면 앱이 아니면 칠하지 않아 옆·아래 가장자리와 같은 바탕색이 보인다.
+   게임 자리(#stage)는 어디서나 그 띠 아래에서 시작한다(그 앱의 단추가 게임의 돈·속도 단추를 덮지 않게).
+   가로로 든 아이폰의 사파리·홈 화면 앱과 보통 브라우저에서는 이 높이가 0이다. */
 #notch {
   position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); z-index: 1;
   background: var(--shade-solid); display: none; pointer-events: none;
 }
-body.running #notch { display: block; }
+body.running.as-app #notch { display: block; }
 /* 전체 화면: 시작할 때 고르는 칸과, 게임 중에 전체 화면이 풀렸을 때 다시 들어가는 작은 단추(오른쪽 아래 구석) */
 #fsrow { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; cursor: pointer; }
 #fsrow input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
@@ -131,7 +135,7 @@ body.running.can-fs #fs { display: flex; }
     <div class="card">
      <div class="say">
       <h1>Roadside Story</h1>
-      <p class="sub">웹 시험판 · 버전 0.10.3</p>
+      <p class="sub">웹 시험판 · 버전 0.11.2</p>
       <p class="what">작은 길가 매점을 사람들이 일부러 찾아오는 휴게소로 키우는 경영 게임입니다. 아직 만드는 중인 시험판입니다.</p>
       <ul>
         <li>휴대폰은 <strong>가로 화면</strong>에서만 할 수 있습니다.</li>
@@ -165,9 +169,9 @@ body.running.can-fs #fs { display: flex; }
 <script src="godot.js"></script>
 <script>
 (function () {
-  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12576516,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  var CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12757532,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   // 큰 파일 두 개는 압축한 뒤 글자(base64)로 바꿔 올린다. 엔진이 원래 이름으로 찾으면 되돌려서 건넨다.
-  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":15271692}};
+  var PACKED = {"index.wasm":{"file":"engine.b64.txt","size":13538416},"index.pck":{"file":"game.b64.txt","size":15424340}};
 
   var canvas = document.getElementById('canvas');
   var stage = document.getElementById('stage');
@@ -420,6 +424,8 @@ body.running.can-fs #fs { display: flex; }
   function fsSync() {
     // 다시 들어가는 단추는 전체 화면이 될 수 있는데 지금은 아닐 때만 보인다
     document.body.classList.toggle('can-fs', fsCan() && !fsNow() && !asApp());
+    // 시계가 나오는 띠를 어둡게 칠하는 것은 홈 화면 앱에서만(위의 #notch)
+    document.body.classList.toggle('as-app', asApp());
     refit();
   }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) { document.addEventListener(t, fsSync); });
